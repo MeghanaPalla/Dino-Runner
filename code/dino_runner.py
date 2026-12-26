@@ -8,9 +8,14 @@ set_target_fps(60)
 dino_texture_run0 = load_texture(b'/home/megha/projects/dino_runnner/images/dino/run0.png')
 dino_texture_run1 = load_texture(b'/home/megha/projects/dino_runnner/images/dino/run1.png')
 dino_texture_jump = load_texture(b'/home/megha/projects/dino_runnner/images/dino/jump.png')
+
 #cactus textures
-cactus0_texture = load_texture(b'/home/megha/projects/dino_runnner/images/cactii/cactus0.png')
-print(cactus0_texture.width, cactus0_texture.height)
+cactus_textures = []
+for i in range(4):
+    path = f'/home/megha/projects/dino_runnner/images/cactii/cactus{i}.png'
+    cactus_textures.append(load_texture(path.encode()))
+
+#print(cactus0_texture.width, cactus0_texture.height)  22*34
 
 #dino variables
 dino_y = 568
@@ -19,7 +24,12 @@ gravity = 1000  #dinos downward speed
 is_jumping = False
 
 #cactus coordinates
-cactus_x = 1280
+cactus_x = []
+x = 1280
+for i in range(4):
+    cactus_x.append(x)
+    x += random.randint(400,1100)
+
 cactus_y = 566  #600 - 34
 cactus_speed = 350
 
@@ -36,20 +46,13 @@ while not window_should_close():
     dt = get_frame_time()
 
     if not game_over:
-        #move cactus
-        cactus_x -= cactus_speed * dt
-        #send cactus back to the right
-        if cactus_x + cactus0_texture.width < 0:
-            cactus_x = 1280
+
         #update animation timer
         frame_timer += dt
 
         #switch running frame
         if frame_timer >= frame_duration:
-            if current_frame == 0:
-                current_frame = 1
-            else:
-                current_frame = 0
+            current_frame = 1 - current_frame
             frame_timer = 0
 
         #jumping
@@ -69,18 +72,31 @@ while not window_should_close():
                 is_jumping = False
         #collision rectangles
         dino_rect = Rectangle(0, dino_y, 48, 32)
-        cactus_rect = Rectangle(cactus_x, cactus_y, 22, 34)
 
-        #check collision
-        if check_collision_recs(dino_rect, cactus_rect):
-            game_over = True
+        #move and check all four cactus
+        for i in range(4):
+            cactus = cactus_textures[i]
+            cactus_x[i] -= cactus_speed * dt
+
+            #send it back to the right, behind the others
+            if cactus_x[i] + cactus.width < 0:
+                cactus_x[i] = max(1280, max(cactus_x)) + random.randint(400, 1100)
+
+            cactus_rect = Rectangle(cactus_x[i], 600 - cactus.height, cactus.width, cactus.height)
+            if check_collision_recs(dino_rect, cactus_rect):
+                game_over = True
+
+        
 
     #restart
     elif is_key_pressed(KeyboardKey.KEY_R):
         dino_y = 568
         velocity_y = 0
         is_jumping = False
-        cactus_x = 1280
+        x = 1280
+        for i in range(4):
+            cactus_x[i] = x
+            x += random.randint(400, 1100)
         game_over = False
    
     begin_drawing()
@@ -95,7 +111,11 @@ while not window_should_close():
         texture = dino_texture_run1
     
     draw_texture(texture,0,int(dino_y),WHITE)
-    draw_texture(cactus0_texture,int(cactus_x), cactus_y, WHITE)
+
+    for i in range(4):
+        cactus = cactus_textures[i]
+        draw_texture(cactus, int(cactus_x[i]), 600 - cactus.height, WHITE)
+
     draw_line(0,600,1280,600,BLACK)
     if game_over:
         draw_text("GAME OVER", 500, 300, 50, BLACK)
