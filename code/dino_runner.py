@@ -10,7 +10,7 @@ dino_texture_jump = load_texture(b'/home/megha/projects/dino_runnner/images/dino
 #setting variables
 dino_y = 568
 velocity_y = 0
-gravity = 1000
+gravity = 1000  #dinos downward speed
 is_jumping = False
 
 #animation variables
@@ -20,8 +20,9 @@ frame_duration = 0.15
 
 print(dino_texture_run0.width, dino_texture_run0.height)
 while not window_should_close():
+    dt = get_frame_time()
     #update animation timer
-    frame_timer += get_frame_time()
+    frame_timer += dt
 
     #switch running frame
     if frame_timer >= frame_duration:
@@ -30,15 +31,35 @@ while not window_should_close():
         else:
             current_frame = 0
         frame_timer = 0
+
+    #jumping
+    if is_key_pressed(KeyboardKey.KEY_SPACE) and not is_jumping:
+        velocity_y = -500
+        is_jumping = True
+
+    #trajectory
+    if is_jumping:
+        velocity_y += gravity * dt
+        dino_y += velocity_y * dt
+
+        #landing
+        if dino_y >= 568:
+            dino_y = 568
+            velocity_y = 0
+            is_jumping = False
+
     begin_drawing()
     clear_background(RAYWHITE)
 
-    #display running animation
-    if current_frame == 0:
-        draw_texture(dino_texture_run0, 0, dino_y, WHITE)
+    #choose sprite
+    if is_jumping:
+        texture = dino_texture_jump
+    elif current_frame == 0:
+        texture = dino_texture_run0
     else:
-        draw_texture(dino_texture_run1, 0, dino_y, WHITE)
-    #draw_texture(dino_texture_run0,10,568,WHITE)
+        texture = dino_texture_run1
+    
+    draw_texture(texture,0,int(dino_y),WHITE)
     draw_line(0,600,1280,600,BLACK)
     end_drawing()
 close_window() 
