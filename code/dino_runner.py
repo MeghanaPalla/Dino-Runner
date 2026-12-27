@@ -2,12 +2,19 @@ from pyray import *
 import random
 
 init_window(1280,720,b'dino_runner')
+init_audio_device()
 set_target_fps(60)
 
 #loading dino textures
 dino_texture_run0 = load_texture(b'/home/megha/projects/dino_runnner/images/dino/run0.png')
 dino_texture_run1 = load_texture(b'/home/megha/projects/dino_runnner/images/dino/run1.png')
 dino_texture_jump = load_texture(b'/home/megha/projects/dino_runnner/images/dino/jump.png')
+
+#load audio
+jump_sound = load_sound(b'/home/megha/projects/dino_runnner/audio/jump.wav')
+music = load_music_stream(b'/home/megha/projects/dino_runnner/audio/music.mp3')
+set_music_volume(music, 0.5)
+play_music_stream(music)
 
 #cactus textures
 cactus_textures = []
@@ -47,7 +54,7 @@ score = 0
 
 while not window_should_close():
     dt = get_frame_time()
-
+    update_music_stream(music)
     if not game_over:
 
         #update animation timer
@@ -71,6 +78,7 @@ while not window_should_close():
         if is_key_pressed(KeyboardKey.KEY_SPACE) and not is_jumping:
             velocity_y = -500
             is_jumping = True
+            play_sound(jump_sound)
 
         #trajectory
         if is_jumping:
@@ -82,6 +90,7 @@ while not window_should_close():
                 dino_y = 568
                 velocity_y = 0
                 is_jumping = False
+
         #collision rectangles
         dino_rect = Rectangle(0, dino_y, 48, 32)
 
@@ -97,8 +106,7 @@ while not window_should_close():
             cactus_rect = Rectangle(cactus_x[i], 600 - cactus.height, cactus.width, cactus.height)
             if check_collision_recs(dino_rect, cactus_rect):
                 game_over = True
-
-        
+                stop_music_stream(music)
 
     #restart
     elif is_key_pressed(KeyboardKey.KEY_R):
@@ -113,6 +121,7 @@ while not window_should_close():
         score = 0
         cactus_speed = 350
         game_over = False
+        play_music_stream(music)
    
     begin_drawing()
     clear_background(RAYWHITE)
@@ -138,4 +147,8 @@ while not window_should_close():
 
     draw_text(f'Score: {int(score)}', 1100, 20, 30, BLACK)
     end_drawing()
+
+unload_sound(jump_sound)
+unload_music_stream(music)
+close_audio_device()
 close_window() 
