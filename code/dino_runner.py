@@ -42,6 +42,9 @@ print(dino_texture_run0.width, dino_texture_run0.height)
 
 game_over = False
 
+#score variables
+score = 0
+
 while not window_should_close():
     dt = get_frame_time()
 
@@ -49,6 +52,15 @@ while not window_should_close():
 
         #update animation timer
         frame_timer += dt
+
+        #increase score
+        score += 10 * dt
+
+        #cactus speed
+        cactus_speed += 5 * dt
+
+        #dino animation speed
+        frame_duration = max(0.05, 0.15 - score * 0.001)
 
         #switch running frame
         if frame_timer >= frame_duration:
@@ -97,6 +109,9 @@ while not window_should_close():
         for i in range(4):
             cactus_x[i] = x
             x += random.randint(400, 1100)
+            
+        score = 0
+        cactus_speed = 350
         game_over = False
    
     begin_drawing()
@@ -120,6 +135,7 @@ while not window_should_close():
     if game_over:
         draw_text("GAME OVER", 500, 300, 50, BLACK)
         draw_text("Press R to restart", 520, 370, 25, GRAY)
-    
+
+    draw_text(f'Score: {int(score)}', 1100, 20, 30, BLACK)
     end_drawing()
 close_window() 
