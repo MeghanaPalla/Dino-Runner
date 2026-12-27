@@ -5,16 +5,28 @@ init_window(1280,720,b'dino_runner')
 init_audio_device()
 set_target_fps(60)
 
-#loading dino textures
+#dino textures
 dino_texture_run0 = load_texture(b'/home/megha/projects/dino_runnner/images/dino/run0.png')
 dino_texture_run1 = load_texture(b'/home/megha/projects/dino_runnner/images/dino/run1.png')
 dino_texture_jump = load_texture(b'/home/megha/projects/dino_runnner/images/dino/jump.png')
+
+#replay button
+replay_texture = load_texture(b'/home/megha/projects/dino_runnner/images/replay.png')
+replay_button = Rectangle(616, 370, 48, 48)
 
 #load audio
 jump_sound = load_sound(b'/home/megha/projects/dino_runnner/audio/jump.wav')
 music = load_music_stream(b'/home/megha/projects/dino_runnner/audio/music.mp3')
 set_music_volume(music, 0.5)
 play_music_stream(music)
+
+
+#cloud textures
+cloud_textures = []
+for i in range(4):
+    path = f'/home/megha/projects/dino_runnner/images/clouds/cloud{i}.png'
+    cloud_textures.append(load_texture(path.encode()))
+
 
 #cactus textures
 cactus_textures = []
@@ -23,7 +35,6 @@ for i in range(4):
     cactus_textures.append(load_texture(path.encode()))
 
 #print(cactus0_texture.width, cactus0_texture.height)  22*34
-
 #dino variables
 dino_y = 568
 velocity_y = 0
@@ -36,9 +47,13 @@ x = 1280
 for i in range(4):
     cactus_x.append(x)
     x += random.randint(400,1100)
-
 cactus_y = 566  #600 - 34
 cactus_speed = 350
+
+#cloud positions
+cloud_x = [100, 450, 800, 1150]
+cloud_y = [180, 280, 140, 240]
+cloud_speed = 50
 
 #animation variables
 current_frame = 0
@@ -90,7 +105,12 @@ while not window_should_close():
                 dino_y = 568
                 velocity_y = 0
                 is_jumping = False
-
+        #move clouds
+        for i in range(4):
+            cloud_x[i] -= cloud_speed * dt
+            if cloud_x[i] < -100:
+                cloud_x[i] += 1400
+                cloud_y[i] = random.randint(120,300)
         #collision rectangles
         dino_rect = Rectangle(0, dino_y, 48, 32)
 
@@ -108,8 +128,9 @@ while not window_should_close():
                 game_over = True
                 stop_music_stream(music)
 
-    #restart
-    elif is_key_pressed(KeyboardKey.KEY_R):
+        #restart by clicking the button
+    elif (is_mouse_button_released(MouseButton.MOUSE_BUTTON_LEFT)
+            and check_collision_point_rec(get_mouse_position(), replay_button)):
         dino_y = 568
         velocity_y = 0
         is_jumping = False
@@ -124,8 +145,11 @@ while not window_should_close():
         play_music_stream(music)
    
     begin_drawing()
-    clear_background(RAYWHITE)
+    clear_background(LIGHTGRAY)
 
+    for i in range(4):
+        draw_texture(cloud_textures[i], int(cloud_x[i]), cloud_y[i], WHITE)
+    
     #choose sprite
     if is_jumping:
         texture = dino_texture_jump
@@ -143,11 +167,23 @@ while not window_should_close():
     draw_line(0,600,1280,600,BLACK)
     if game_over:
         draw_text("GAME OVER", 500, 300, 50, BLACK)
-        draw_text("Press R to restart", 520, 370, 25, GRAY)
+        draw_texture(replay_texture, 616, 370, WHITE)
 
     draw_text(f'Score: {int(score)}', 1100, 20, 30, BLACK)
     end_drawing()
 
+
+#clean up
+for cloud in cloud_textures:
+    unload_texture(cloud)
+
+for cactus in cactus_textures:
+    unload_texture(cactus)
+
+unload_texture(dino_texture_run0)
+unload_texture(dino_texture_run1)
+unload_texture(dino_texture_jump)
+unload_texture(replay_texture)
 unload_sound(jump_sound)
 unload_music_stream(music)
 close_audio_device()
