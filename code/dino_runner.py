@@ -146,6 +146,7 @@ while not window_should_close():
    
     begin_drawing()
     clear_background(LIGHTGRAY)
+    draw_text("HI DINO!", 30, 20, 35, BLACK)
 
     for i in range(4):
         draw_texture(cloud_textures[i], int(cloud_x[i]), cloud_y[i], WHITE)
