@@ -1,22 +1,24 @@
 from pyray import *
 import random
+import os
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 init_window(1280,720,b'dino_runner')
 init_audio_device()
 set_target_fps(60)
 
 #dino textures
-dino_texture_run0 = load_texture(b'/home/megha/projects/dino_runnner/images/dino/run0.png')
-dino_texture_run1 = load_texture(b'/home/megha/projects/dino_runnner/images/dino/run1.png')
-dino_texture_jump = load_texture(b'/home/megha/projects/dino_runnner/images/dino/jump.png')
+dino_texture_run0 = load_texture(b'../images/dino/run0.png')
+dino_texture_run1 = load_texture(b'../images/dino/run1.png')
+dino_texture_jump = load_texture(b'../images/dino/jump.png')
 
 #replay button
 replay_texture = load_texture(b'/home/megha/projects/dino_runnner/images/replay.png')
 replay_button = Rectangle(616, 370, 48, 48)
 
 #load audio
-jump_sound = load_sound(b'/home/megha/projects/dino_runnner/audio/jump.wav')
-music = load_music_stream(b'/home/megha/projects/dino_runnner/audio/music.mp3')
+jump_sound = load_sound(b'../audio/jump.wav')
+music = load_music_stream(b'../audio/music.mp3')
 set_music_volume(music, 0.5)
 play_music_stream(music)
 
@@ -24,14 +26,14 @@ play_music_stream(music)
 #cloud textures
 cloud_textures = []
 for i in range(4):
-    path = f'/home/megha/projects/dino_runnner/images/clouds/cloud{i}.png'
+    path = f'../images/clouds/cloud{i}.png'
     cloud_textures.append(load_texture(path.encode()))
 
 
 #cactus textures
 cactus_textures = []
 for i in range(4):
-    path = f'/home/megha/projects/dino_runnner/images/cactii/cactus{i}.png'
+    path = f'../images/cactii/cactus{i}.png'
     cactus_textures.append(load_texture(path.encode()))
 
 #print(cactus0_texture.width, cactus0_texture.height)  22*34
